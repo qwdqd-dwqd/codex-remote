@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment & local runtime data
+.env
+.env.*
+!.env.example
+.data/
+.codex-remote/
+
+# macOS & Windows metadata (including external drive AppleDouble files)
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*

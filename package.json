@@ -1,0 +1,31 @@
+{
+  "name": "codex-remote",
+  "version": "0.1.0",
+  "description": "Lightweight cross-platform CLI daemon and mobile-first Liquid Glass PWA for remotely controlling local OpenAI Codex sessions.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "bin": {
+    "codex-remote": "./bin/codex-remote.mjs"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env bin/codex-remote.mjs start",
+    "doctor": "node --env-file-if-exists=.env bin/codex-remote.mjs doctor",
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "codex",
+    "openai-codex",
+    "remote-control",
+    "pwa",
+    "cli",
+    "mobile"
+  ],
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0"
+  }
+}

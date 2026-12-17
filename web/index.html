@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#e6f1ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f182a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Codex Remote</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<script>try{const t=localStorage.getItem('codex-remote-theme');if(t==='sunset'||t==='aurora')document.documentElement.dataset.theme=t;}catch{}</script>
+<link rel="stylesheet" href="/styles/app.css">
+<script type="module" src="/js/app.js"></script>
+</head>
+<body>
+<header class="shell top">
+  <div class="brand">
+    <img src="/icon.svg" alt="" width="28" height="28">
+    <span>Codex Remote</span>
+    <span class="agent-pill" id="host-state">连接中…</span>
+    <button type="button" class="agent-pill codex-quota-pill" id="codex-quota-pill" hidden title="点击查看 Codex 额度重置时间"></button>
+  </div>
+  <div class="top-actions">
+    <div class="theme-switcher" role="group" aria-label="氛围主题">
+      <button type="button" data-theme-choice="sky" aria-pressed="true" title="晴空蓝"><i class="theme-dot is-sky"></i></button>
+      <button type="button" data-theme-choice="sunset" aria-pressed="false" title="暖霞金"><i class="theme-dot is-sunset"></i></button>
+      <button type="button" data-theme-choice="aurora" aria-pressed="false" title="极光青"><i class="theme-dot is-aurora"></i></button>
+    </div>
+    <button type="button" class="quiet" id="btn-notify" title="开启任务完成推送通知">🔔 通知</button>
+    <button type="button" class="quiet" id="btn-refresh" title="刷新会话">刷新</button>
+    <button type="button" class="quiet" id="btn-settings" title="设置">⚙</button>
+  </div>
+</header>
+
+<main class="shell">
+  <section id="app-shell" class="codex-chat-shell" aria-label="Codex 远程会话">
+    <aside class="panel codex-sidebar" id="codex-sidebar">
+      <div class="codex-sidebar-head">
+        <strong>会话列表</strong>
+        <button type="button" class="quiet codex-new-btn" id="btn-quick-new" title="新建无项目对话" aria-label="新建对话">＋</button>
+      </div>
+      <ul id="codex-sessions-list" class="codex-sessions-list">
+        <li class="agents-empty">正在读取本机 Codex 会话…</li>
+      </ul>
+    </aside>
+
+    <div class="panel codex-thread" id="codex-thread">
+      <div class="codex-thread-head">
+        <button type="button" class="quiet codex-back-btn" id="codex-back-list">← 会话</button>
+        <div class="codex-thread-title">
+          <strong id="codex-active-title">请选择一个会话</strong>
+          <small id="codex-active-meta">点击左侧会话即可查看完整聊天记录</small>
+        </div>
+      </div>
+
+      <div id="codex-messages" class="codex-messages" aria-live="polite">
+        <p class="agents-empty">选择一个会话查看内容，或点击「＋」发起新对话。</p>
+      </div>
+
+      <div id="codex-running-bar" class="codex-running-bar" hidden>
+        <span id="codex-running-text">Codex 正在思考并执行…</span>
+        <button type="button" class="quiet is-danger" id="codex-stop-reply">停止</button>
+      </div>
+
+      <form id="codex-reply-form" class="codex-reply-form" hidden>
+        <input id="codex-image-input" type="file" accept="image/*" multiple hidden>
+        <div id="codex-attach-bar" class="codex-attach-bar" hidden></div>
+        <textarea id="codex-reply-input" rows="1" maxlength="8000" placeholder="发指令，支持相册选图 / 粘贴截图…"></textarea>
+        <div class="codex-composer-bar">
+          <div class="codex-composer-left">
+            <button type="button" class="codex-icon-btn" id="codex-attach-btn" title="添加图片 / 截图" aria-label="添加图片">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
+            </button>
+            <div class="codex-pill-select is-model" id="codex-model-pill">
+              <svg class="codex-pill-ico is-sparkle" viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M10 1.5l2.2 6.3L18.5 10l-6.3 2.2L10 18.5l-2.2-6.3L1.5 10l6.3-2.2z"/></svg>
+              <span class="codex-select-wrap">
+                <span class="codex-select-label" id="codex-model-label">默认模型</span>
+                <select id="codex-model-select" aria-label="选择模型">
+                  <option value="">默认模型</option>
+                </select>
+              </span>
+              <span class="codex-select-wrap is-effort">
+                <span class="codex-select-label is-muted" id="codex-effort-label">默认</span>
+                <svg class="codex-select-chev" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                <select id="codex-effort-select" aria-label="思考深度">
+                  <option value="">默认</option>
+                  <option value="low">低</option>
+                  <option value="medium">中</option>
+                  <option value="high">高</option>
+                  <option value="xhigh">极高</option>
+                  <option value="max">Max</option>
+                  <option value="ultra">Ultra</option>
+                  <option value="persistent">持续模式</option>
+                </select>
+              </span>
+            </div>
+          </div>
+          <div class="codex-composer-right">
+            <div class="codex-pill-select is-mode" id="codex-mode-pill">
+              <svg class="codex-pill-ico" viewBox="0 0 20 20" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l6 2.5v4.8c0 3.8-2.6 6.6-6 7.7-3.4-1.1-6-3.9-6-7.7V5l6-2.5z"/></svg>
+              <span class="codex-select-wrap">
+                <span class="codex-select-label" id="codex-mode-label">工作区可写</span>
+                <svg class="codex-select-chev" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg>
+                <select id="codex-mode-select" aria-label="对话权限">
+                  <option value="edit">工作区可写</option>
+                  <option value="readonly">只读审查</option>
+                  <option value="auto">完全放行</option>
+                </select>
+              </span>
+            </div>
+            <button type="button" class="codex-icon-btn voice-btn" id="codex-voice-btn" title="语音输入" aria-label="语音输入" aria-pressed="false">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="3.5" y1="8" x2="3.5" y2="12"/><line x1="6.75" y1="5.5" x2="6.75" y2="14.5"/><line x1="10" y1="3.5" x2="10" y2="16.5"/><line x1="13.25" y1="6" x2="13.25" y2="14"/><line x1="16.5" y1="8.5" x2="16.5" y2="11.5"/></svg>
+            </button>
+            <button type="submit" class="codex-send-circle" id="codex-reply-send" title="发送（Enter）" aria-label="发送">
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10h11M10.5 4.5L16 10l-5.5 5.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="pair-overlay" class="pair-overlay" hidden>
+  <form id="pair-form" class="panel pair-card">
+    <div class="pair-head">
+      <img src="/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h2>连接到本机 Codex</h2>
+        <p>扫描电脑终端打印的二维码，或粘贴配对 Token</p>
+      </div>
+    </div>
+    <label>
+      配对 Token
+      <input id="pair-token-input" type="password" autocomplete="off" placeholder="粘贴终端显示的 Token…" required>
+    </label>
+    <p id="pair-error" class="agents-output-error" hidden></p>
+    <button type="submit" class="primary" id="pair-submit">配对并连接</button>
+  </form>
+</div>
+
+<dialog id="new-session-dialog" aria-labelledby="new-session-title">
+  <form id="new-session-form">
+    <div class="dialog-head">
+      <h2 id="new-session-title">新建 Codex 对话</h2>
+      <button type="button" class="quiet" data-close-new-session aria-label="关闭">✕</button>
+    </div>
+    <div class="fields">
+      <p id="new-session-project-badge" class="agents-output-prompt"></p>
+      <p id="new-session-status" role="status" hidden></p>
+      <input id="new-session-cwd" name="cwd" type="hidden">
+      <label>
+        对话权限
+        <select id="new-session-mode" name="mode">
+          <option value="edit">工作区可写（默认）</option>
+          <option value="readonly">只读审查</option>
+          <option value="auto">完全放行</option>
+        </select>
+      </label>
+      <label>
+        你想聊什么 / 做什么
+        <textarea id="new-session-prompt" name="prompt" rows="4" maxlength="8000" required placeholder="输入第一句话，比如：帮我检查一下今天改动的文件…"></textarea>
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close-new-session>取消</button>
+      <button type="submit" class="primary" id="new-session-submit">开始对话</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <form id="settings-form">
+    <div class="dialog-head">
+      <h2 id="settings-title">远程设置</h2>
+      <button type="button" class="quiet" data-close-settings aria-label="关闭">✕</button>
+    </div>
+    <div class="fields">
+      <label>
+        允许的项目目录（每行一个路径）
+        <textarea id="cfg-workspaces" name="workspaces" rows="3" placeholder="/path/to/your/project"></textarea>
+      </label>
+      <label>
+        自定义 Codex CLI 路径（可选，留空自动探测）
+        <input id="cfg-codex-bin" name="codexBin" type="text" placeholder="留空自动探测">
+      </label>
+      <label>
+        任务完成 Webhook 推送（可选，兼容 Bark / ntfy）
+        <input id="cfg-webhook-url" name="webhookUrl" type="url" placeholder="例如 https://api.day.app/KEY/{title}/{body}">
+      </label>
+      <div class="settings-tools">
+        <button type="button" class="quiet" id="btn-test-push">发送测试通知</button>
+        <button type="button" class="quiet is-danger" id="btn-logout">断开配对</button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="quiet" data-close-settings>取消</button>
+      <button type="submit" class="primary">保存设置</button>
+    </div>
+  </form>
+</dialog>
+
+<p id="notice" role="status" hidden></p>
+</body>
+</html>
